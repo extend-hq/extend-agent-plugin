@@ -188,7 +188,7 @@ SDKs accept a `baseUrl` (TypeScript) or `base_url` (Python) parameter to select 
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/files/upload` | Upload a file (multipart form data) |
+| POST | `/files/upload` | Upload a file (multipart form data, up to 250 MB) |
 | GET | `/files/{id}` | Get file metadata + presigned download URL |
 | GET | `/files` | List files |
 | DELETE | `/files/{id}` | Delete a file |
