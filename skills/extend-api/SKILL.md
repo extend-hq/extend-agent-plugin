@@ -533,6 +533,10 @@ for chunk in result.output.chunks:
             walk(block.details.form)
 ```
 
+### Parse Word and PowerPoint natively
+
+Word and PowerPoint files are converted to PDF before parsing by default. Set `config.advancedOptions.requireOnlyNative` to `["word"]`, `["powerpoint"]`, or both to parse them straight from the source file instead (`.docx`, `.docm`, `.dotx`, `.dotm`, `.doc`, `.dot`, `.pptx`, `.ppt`). Natively parsed blocks have no `polygon`/`boundingBox`; they carry `wordSource` or `presentationSource` with `refs` into the source file (UTF-16 `start`/`end` offsets). `output.metadata.word` returns comments, and tracked changes when `advancedOptions.formattingDetection` includes `change_tracking`; `output.metadata.presentation` returns slides and slide comments. `returnOcr.words`/`lines` come back as ranges on the block's source object, not `output.ocr`. `alwaysConvertToPdf: true` overrides it, and `pageRanges` is not supported (the run fails with `INVALID_CONFIG_OPTIONS`). See [Native Word and PowerPoint parsing](https://docs.extend.ai/parsing/response-format#native-word-and-powerpoint-parsing).
+
 ### Refine generated edit schemas
 
 Set `config.advancedOptions.advancedSchemaRefinementEnabled: true` on Detect Form or Edit requests with Edit engine `1.0.0` or later. Omission uses the organization default; explicit `false` disables it. It adds latency, aligns field names and descriptions, and can apply explicit instructions for nesting or single-choice groups. Use `config.instructions` for Detect Form and `config.schemaGenerationInstructions` for Edit. Supplying `config.schema` to Edit skips refinement. See [Editing Configuration](https://docs.extend.ai/editing/configuration#advancedoptionsadvancedschemarefinementenabled).
@@ -926,6 +930,7 @@ Docs: https://docs.extend.ai/evaluation/creating-evaluation-sets and https://doc
 | Parsed output caching (`useCache`, `cacheHit`) | https://docs.extend.ai/parsing/caching |
 | Embed OCR in PDF (API and Studio) | https://docs.extend.ai/parsing/embed-ocr-in-pdf |
 | Form structured output (key-value pairs, checkboxes) | https://docs.extend.ai/parsing/form-structured-output |
+| Native Word and PowerPoint parsing | https://docs.extend.ai/parsing/response-format#native-word-and-powerpoint-parsing |
 | Preserve signature validity (Edit API and Studio) | https://docs.extend.ai/editing/configuration#advancedoptionspreservesignaturevalidity |
 | Verify (fraud detection) quick start | https://docs.extend.ai/verify/overview |
 | Verify signals and evidence codes | https://docs.extend.ai/verify/signals |
