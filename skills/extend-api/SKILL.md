@@ -915,6 +915,8 @@ Evaluation sets benchmark a processor (extractor, classifier, or splitter) again
 | 5. Poll until terminal | `GET /evaluation_set_runs/{id}` | `evaluationSetRuns.retrieve` / `evaluation_set_runs.retrieve` |
 | 6. Fix wrong ground truth | `POST /evaluation_sets/{id}/items/{itemId}` `{ expectedOutput }` | `evaluationSetItems.update` / `evaluation_set_items.update` |
 
+**Verifier evaluation sets** use the same endpoints with a verifier ID (`vfr_...`) as `entityId`. Each item is one `fileId` with `expectedOutput: { riskLevel: "HIGH" | "LOW", signals?: [{ type, riskLevel }] }`; a returned `MEDIUM` matches an expected `HIGH`. `POST /evaluation_set_runs` runs the verifier's draft and rejects `entity`; the run ID starts with `bvr_` and the response carries `metrics` (`accuracy`, `documentRecall`, `documentFalsePositiveRate`, `signalRecall`, `signalFalsePositiveRate`, per-signal `signals`) and per-file `results`. Calibrating a verifier from an evaluation set is done with Composer in Extend Studio and has no API. See [Evaluation Sets and Calibration](https://docs.extend.ai/verify/evaluation-and-calibration).
+
 **`expectedOutput` shape** depends on the processor type:
 
 - Extractor: `{ "value": { ...object conforming to the extractor schema... } }` - nest under `value`, include every schema property. Easiest source: run the extractor on the file, correct the output, save it.
@@ -944,6 +946,7 @@ Docs: https://docs.extend.ai/evaluation/creating-evaluation-sets and https://doc
 | Verify (fraud detection) quick start | https://docs.extend.ai/verify/overview |
 | Verify signals and evidence codes | https://docs.extend.ai/verify/signals |
 | Verifiers (saved, versioned Verify configs) | https://docs.extend.ai/verify/verifiers |
+| Verify evaluation sets and calibration | https://docs.extend.ai/verify/evaluation-and-calibration |
 | Verify step in workflows (API and Studio) | https://docs.extend.ai/workflows/workflow-steps/verify-step |
 | Verify engine versions | https://docs.extend.ai/model-versioning/verify/verify |
 | JSON Schema reference | https://docs.extend.ai/extraction/schema |
