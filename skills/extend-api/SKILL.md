@@ -281,11 +281,19 @@ Verify checks a single PDF, JPEG, or PNG for tampering, forgery, AI generation, 
 | POST | `/verify` | Verify a file (sync; 5-min timeout on both engines, usually surfacing as a `504` with no `runId`; the run keeps processing, so don't resubmit. Use `/verify_runs` for `verify_agentic`) |
 | POST | `/verify_runs` | Verify a file (async) |
 | GET | `/verify_runs/{id}` | Get verify run (zero-retention results are delivered once) |
-| GET | `/verify_runs` | List verify run summaries (filters: `status`, `source`, `sourceId`, `riskLevel`, `fileNameContains`; `sortBy`, `sortDir`, `nextPageToken`, `maxPageSize`) |
+| GET | `/verify_runs` | List verify run summaries (filters: `status`, `source`, `sourceId`, `verifierId`, `riskLevel`, `fileNameContains`; `sortBy`, `sortDir`, `nextPageToken`, `maxPageSize`) |
 | POST | `/verify_runs/{id}/cancel` | Cancel an in-progress verify run |
 | DELETE | `/verify_runs/{id}` | Delete a verify run and its derived data (cancels first if processing; input file kept) |
+| POST | `/verifiers` | Create a verifier: a saved Verify config (`name`, optional `description`, optional `config`) |
+| GET | `/verifiers` | List verifiers (`nameContains`, `sortBy`, `sortDir`, `nextPageToken`, `maxPageSize`) |
+| GET | `/verifiers/{id}` | Get a verifier (`config` is its draft) |
+| POST | `/verifiers/{id}` | Update name, description, or draft `config` (a sent `config` replaces the whole draft config) |
+| DELETE | `/verifiers/{id}` | Delete a verifier (existing runs keep their config and results) |
+| POST | `/verifiers/{id}/versions` | Publish the draft as the next version (`releaseType`: `minor` or `major`; optional `description`) |
+| GET | `/verifiers/{id}/versions` | List published versions |
+| GET | `/verifiers/{id}/versions/{versionId}` | Get a version by ID (`vfrv_...`) or name (`draft`, `latest`, `0.1`) |
 
-Request: `file` (`{url}` or `{id}`; no text/base64), optional `config` (`engine`: `verify_agentic` default or `verify_standard`; `engineVersion`: `latest` default or e.g. `0.1.0`; `advancedOptions.requireParsing`: standard parses only when `true`, agentic always parses and rejects `false`; an existing parse of the file made with Verify's default parse settings is reused unless the file is zero-retention), optional `metadata`. Unknown `config` keys return `400`. Every supported check runs on every run; there is no signal allowlist.
+Request: `file` (`{url}` or `{id}`; no text/base64), optional `config` (`engine`: `verify_agentic` default or `verify_standard`; `engineVersion`: `latest` default or e.g. `0.1.0`; `advancedOptions.requireParsing`: standard parses only when `true`, agentic always parses and rejects `false`; an existing parse of the file made with Verify's default parse settings is reused unless the file is zero-retention), optional `metadata`. Instead of `config`, pass `verifier: { id: "vfr_...", version }` to run a saved verifier (`version`: `latest` default = newest published version or the draft if none, a number such as `0.1`, or `draft`); sending both `verifier` and `config` returns `400`. A verifier saved with `engineVersion: "latest"` resolves the engine version on every run, including on published versions. Unknown `config` keys return `400`. Every supported check runs on every run; there is no signal allowlist.
 
 Response `output` (when `PROCESSED`): `riskLevel` (`LOW`/`MEDIUM`/`HIGH`; `LOW` = nothing detected, never authenticity), `summary`, `signals[]` each with `id` (`vs_`), `type` (a Public Signal category), `riskAssessment` (`{type: "LEVEL", level}`), `summary`, `evidence[]` (`evidenceId`, `type` in `value_comparison | validation | inventory | history | structural_pattern | model_prediction`, `data`, `locations[]` with `page` (`number` from 1, `width`, `height`), top-left `boundingBox` (`left`/`top`/`right`/`bottom`), `objectRefs`, `byteRange`). `config` echoes `engine`, `engineVersion`, and `advancedOptions.requireParsing`. `file` is `null` once the input file is deleted. List items carry `riskLevel` (null until processed, and null again once a zero-retention result is purged) instead of `output`. Statuses: `PROCESSING`, `PROCESSED`, `FAILED`, `CANCELLED`. Failure reasons: `FILE_TYPE_NOT_SUPPORTED`, `NO_APPLICABLE_SIGNALS`, `PARSE_FAILED`, `REQUEST_ABORTED`, `INTERNAL_ERROR`.
 
@@ -813,6 +821,7 @@ Workflows chain processors into pipelines. Build them visually in Extend Studio 
 - Formula calculations
 - Parse step configuration
 - Validation rules
+- Verify step (`type: "VERIFY"`, `config.verifyConfig`): fraud checks mid-workflow; route on `context.outputs.<step>.riskLevel` (`null` when the file could not be verified) with a `ROUTER` or `VALIDATION` step
 
 ### Defining processor steps
 
@@ -934,6 +943,9 @@ Docs: https://docs.extend.ai/evaluation/creating-evaluation-sets and https://doc
 | Preserve signature validity (Edit API and Studio) | https://docs.extend.ai/editing/configuration#advancedoptionspreservesignaturevalidity |
 | Verify (fraud detection) quick start | https://docs.extend.ai/verify/overview |
 | Verify signals and evidence codes | https://docs.extend.ai/verify/signals |
+| Verifiers (saved, versioned Verify configs) | https://docs.extend.ai/verify/verifiers |
+| Verify step in workflows (API and Studio) | https://docs.extend.ai/workflows/workflow-steps/verify-step |
+| Verify engine versions | https://docs.extend.ai/model-versioning/verify/verify |
 | JSON Schema reference | https://docs.extend.ai/extraction/schema |
 | Extraction best practices | https://docs.extend.ai/extraction/best-practices/field-names-and-prompt-crafting |
 | Async processing | https://docs.extend.ai/general/async-processing |
