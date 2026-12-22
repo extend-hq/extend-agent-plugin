@@ -369,6 +369,14 @@ Create and retrieve the workspaces in your organization. **Please reach out to s
 
 ## Common Patterns
 
+### Local Office documents
+
+Use [OfficeKit](https://docs.extend.ai/office-kit/overview) to parse Word or PowerPoint locally or display Word, Excel and PowerPoint in a browser. For a hosted parse job, use the Parse API.
+
+The [Rust](https://docs.extend.ai/office-kit/rust) and [Python](https://docs.extend.ai/office-kit/python) packages are `extend-pages` and `extend-slides`. Import them as `extend_pages` and `extend_slides`. In [JavaScript](https://docs.extend.ai/office-kit/javascript), import `@extend-ai/pages` and `@extend-ai/slides`.
+
+For model tools, an organization billing administrator [gets a license](https://docs.extend.ai/office-kit/get-a-license) for [Office Agent Kit](https://docs.extend.ai/office-kit/agent-kit) in Developers → Settings. The license key is needed only to [install the package](https://docs.extend.ai/office-kit/licensing): set `OFFICE_KIT_KEY`, add the registry line from Settings to `~/.npmrc` and install the versioned URL. There is no activation at runtime. Create an agent with `edits: "propose"` and require user approval before saving.
+
 ### Extract (sync) -- Python
 
 ```python
@@ -936,6 +944,22 @@ Docs: https://docs.extend.ai/evaluation/creating-evaluation-sets and https://doc
 | Topic | URL |
 |-------|-----|
 | Getting started | https://docs.extend.ai/overview |
+| OfficeKit overview | https://docs.extend.ai/office-kit/overview |
+| Viewer quickstart | https://docs.extend.ai/office-kit/quickstart |
+| JavaScript and WebAssembly | https://docs.extend.ai/office-kit/javascript |
+| Python | https://docs.extend.ai/office-kit/python |
+| Rust | https://docs.extend.ai/office-kit/rust |
+| Word documents | https://docs.extend.ai/office-kit/word |
+| Excel workbooks | https://docs.extend.ai/office-kit/excel |
+| PowerPoint presentations | https://docs.extend.ai/office-kit/powerpoint |
+| Charts and drawings | https://docs.extend.ai/office-kit/charts |
+| Fonts and layout | https://docs.extend.ai/office-kit/fonts |
+| Office Agent Kit | https://docs.extend.ai/office-kit/agent-kit |
+| Get a license | https://docs.extend.ai/office-kit/get-a-license |
+| Install with a license key | https://docs.extend.ai/office-kit/licensing |
+| Agent SDKs | https://docs.extend.ai/office-kit/agent-sdks |
+| Review and export | https://docs.extend.ai/office-kit/review |
+| Troubleshooting | https://docs.extend.ai/office-kit/troubleshooting |
 | Extraction quick start | https://docs.extend.ai/extraction/overview |
 | Parsing quick start | https://docs.extend.ai/parsing/overview |
 | Parsed output caching (`useCache`, `cacheHit`) | https://docs.extend.ai/parsing/caching |
